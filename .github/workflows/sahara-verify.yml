@@ -1,0 +1,50 @@
+---
+name: Verify Sahara Substrate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build sahara:candidate
+        run: DOCKER_BUILDKIT=1 docker build --progress=plain -t sahara:candidate .
+
+      - name: Audit staged rootfs and image config
+        run: |
+          docker image inspect sahara:candidate --format 'Size={{.Size}} User={{.Config.User}} Env={{.Config.Env}}'
+          cid=$(docker create sahara:candidate)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker export "$cid" | tar -xOf - etc/nsswitch.conf
+          docker export "$cid" | tar -tvf - | grep -q 'lib64/ld-linux-x86-64.so.2'
+
+      - name: Compile test/probe.c
+        run: |
+          rm -rf /tmp/sahara-probe && mkdir -p /tmp/sahara-probe
+          docker run --rm -v "$PWD":/src -v /tmp/sahara-probe:/out \
+            debian:bookworm-slim bash -c \
+            "set -e && apt-get update && \
+            apt-get install -y --no-install-recommends \
+            gcc libc6-dev libssl-dev && \
+            rm -rf /var/lib/apt/lists/* && \
+            gcc -O2 -Wall -Wextra /src/test/probe.c \
+            -o /out/probe-bin -lssl -lcrypto && \
+            chmod +x /out/probe-bin"
+
+      - name: Run probe inside sahara:candidate
+        run: |
+          printf 'FROM sahara:candidate\nCOPY --chown=10001:10001 probe-bin /probe-bin\nENTRYPOINT ["/probe-bin"]\n' \
+            | docker build -t sahara:probe-test -f - /tmp/sahara-probe
+          docker run --rm sahara:probe-test
+
+      - name: Clean up temporary probe artifacts
+        if: always()
+        run: |
+          docker image rm -f sahara:probe-test 2>/dev/null || true
+          rm -rf /tmp/sahara-probe

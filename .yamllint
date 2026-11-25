@@ -1,0 +1,14 @@
+---
+extends: default
+
+yaml-files:
+  - "*.yaml"
+  - "*.yml"
+  - ".yamllint"
+  - "*.custom"
+
+rules:
+  line-length:
+    max: 120
+  truthy:
+    check-keys: false

@@ -1,0 +1,5 @@
+{
+    "yaml.schemas": {
+        "https://www.schemastore.org/github-workflow.json": "file:///root/projects/sahara/.github/workflows/ci.yml"
+    }
+}

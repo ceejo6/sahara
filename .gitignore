@@ -1,0 +1,25 @@
+# Compiled test binaries
+test/probe
+*.exe
+*.out
+*.o
+*.a
+*.so
+*.so.*
+probe-bin
+/tmp/
+/dist/
+/build/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
