@@ -48,9 +48,10 @@ jobs:
             -o /out/probe-bin -lssl -lcrypto && \
             chmod +x /out/probe-bin"
 
-          docker build -t sahara-probe-runner - <<'EOF'
+          cp /tmp/sahara-probe/probe-bin /tmp/sahara-probe/probe
+          docker build -t sahara-probe-runner -f - /tmp/sahara-probe <<'EOF'
           FROM sahara:candidate
-          COPY --chown=10001:10001 test/probe /probe
+          COPY --chown=10001:10001 probe /probe
           ENTRYPOINT ["/probe"]
           EOF
 
