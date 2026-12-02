@@ -15,4 +15,3 @@ VERSION
 *.so
 *.so.*
 probe-bin
-/test/probe.c
