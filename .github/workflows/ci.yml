@@ -35,7 +35,7 @@ jobs:
           load: true
           tags: sahara:candidate
 
-      - name: Compile test/probe.c
+      - name: Compile and Run Probe
         run: |
           rm -rf /tmp/sahara-probe && mkdir -p /tmp/sahara-probe
           docker run --rm -v "$PWD":/src -v /tmp/sahara-probe:/out \
