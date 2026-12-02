@@ -1,7 +1,7 @@
 ---
 name: Verify Sahara Substrate
 
-on:
+"on":
   push:
     branches: [main]
   pull_request:
