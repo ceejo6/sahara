@@ -20,7 +20,7 @@ jobs:
       - name: Audit staged rootfs and image config
         run: |
           docker image inspect sahara:candidate --format 'Size={{.Size}} User={{.Config.User}} Env={{.Config.Env}}'
-          cid=$(docker create sahara:candidate)
+          cid=$(docker create sahara:candidate true)
           trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
           docker export "$cid" | tar -xOf - etc/nsswitch.conf
           docker export "$cid" | tar -tvf - | grep -q 'lib64/ld-linux-x86-64.so.2'
