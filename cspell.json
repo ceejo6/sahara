@@ -47,6 +47,7 @@
         "libnss",
         "libresolv",
         "nologin",
-        "ceejo"
+        "ceejo",
+        "dpkg",
     ]
 }
